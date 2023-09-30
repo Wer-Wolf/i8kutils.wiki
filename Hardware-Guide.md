@@ -46,15 +46,16 @@ The WMI SMM interface has the same limitation as the legacy SMM interface, plus 
 than writing to x86 ioports. Yet this might allow this hardware interface to be used on upcoming ARM64-based machines,
 at least in theory.
 
-## DDV WMI interface
+## WMI DDV interface
 
 The DDV WMI interface is also a new hardware interface available on modern Dell machines. It offers only sensor read access and
 is thus not supported by i8kutils. Use the `sensors` utility from the [lm-sensors](https://github.com/lm-sensors/lm-sensors) project
-to display the sensor readings.
+to display the sensor readings. 
 
 ### Detection
 
-Same as the [[WMI SMM interface]], except that it uses the GUID `8A42EA14-4F2A-FD45-6422-0087F7A7E608`.
+Same as the WMI SMM interface, except that it uses the GUID `8A42EA14-4F2A-FD45-6422-0087F7A7E608`. The `dell-wmi-ddv` kernel
+driver automatically binds to this interface and exports the sensor reading to userspace.
 
 ### Issues
 
