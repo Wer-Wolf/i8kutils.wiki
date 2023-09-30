@@ -29,6 +29,12 @@ audio glitches might occur on some machines. Those lags might take as long as 4 
 operations using this interface. Should your system be affected by this, kindly open a bug report on [bugzilla](https://bugzilla.kernel.org)
 so that the offending feature is blacklisted in the future.
 
+Additionally, some machines need a special command to switch to manual fan control. This special command is known to cause
+issues on many machines, often causing suspend and/or keyboard issues. Because of this, the driver only enables this command
+on a handful of whitelisted machines. Use the [dell-bios-fan-control utility](https://github.com/TomFreudenberg/dell-bios-fan-control)
+to test if your machine supports this special command without issues. i8kutils currently does not support this, but future
+version might support a similar functionality.
+
 ## WMI SMM interface
 
 The WMI SMM interface is a new hardware interface available on modern Dell machines and not yet supported by i8kutils.
