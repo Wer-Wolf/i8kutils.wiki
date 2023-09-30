@@ -1,0 +1,62 @@
+# Sensor interfaces
+
+There are multiple hardware interfaces for getting hardware monitoring information and controlling the fan speed
+on Dell machines. Each interface has its own limitations, peculiarities and quirks which need to be taken into account
+when interacting with the sensors and/or fans.
+
+## Legacy SMM interface
+
+The legacy SMM interface is the oldest hardware interface available on Dell machines and originally the only interface
+supported by i8kutils. The interface works by writing to some special x86 ioports which triggers a SMI on which the
+system firmware reacts.
+
+### Detection
+
+This interface is not described inside the ACPI tables in any way, so the only way to detect its presence is to issue
+a test command and see if the system firmware reacts. The problem is that this might confuse the system firmware on machines
+which do not support this interface, so `dell-smm-hwmon` (the kernel driver used to talk with the hardware) only tries this
+on whitelisted machines. You can override this by loading the driver with `ignore_dmi=1`, like this:
+
+    sudo modprobe dell-smm-hwmon ignore_dmi=1
+
+You might also use `force=1` to force enable all features even if the underlying machine might not support them.
+**This also disables all blacklists of known buggy machines, so try to avoid this option!**
+
+### Issues
+
+Since triggering an SMI will cause the system firmware to temporarily suspend execution of the operating system, lags or
+audio glitches might occur on some machines. Those lags might take as long as 4 seconds, and might affect all or only some
+operations using this interface. Should your system be affected by this, kindly open a bug report on [bugzilla](https://bugzilla.kernel.org)
+so that the offending feature is blacklisted in the future.
+
+## WMI SMM interface
+
+The WMI SMM interface is a new hardware interface available on modern Dell machines and not yet supported by i8kutils.
+It utilizes the ACPI WMI interface to dispatch commands to the system firmware (usually results in an SMI too).
+
+### Detection
+
+The WMI SMM interface uses the GUID `F1DDEE52-063C-4784-A11E-8A06684B9B01` and shows up as a ACPI WMI device on supported machines.
+In such a case, the directory `/sys/bus/wmi/devices/<GUID>[-NUMBER]/` should be present. This potentially
+allows for auto detection without having to issue a test command.
+
+### Issues
+
+The WMI SMM interface has the same limitation as the legacy SMM interface, plus the fact that calling the ACPI firmware is slower
+than writing to x86 ioports. Yet this might allow this hardware interface to be used on upcoming ARM64-based machines,
+at least in theory.
+
+## DDV WMI interface
+
+The DDV WMI interface is also a new hardware interface available on modern Dell machines. It offers only sensor read access and
+is thus not supported by i8kutils. Use the `sensors` utility from the [lm-sensors](https://github.com/lm-sensors/lm-sensors) project
+to display the sensor readings.
+
+### Detection
+
+Same as the [[WMI SMM interface]], except that it uses the GUID `8A42EA14-4F2A-FD45-6422-0087F7A7E608`.
+
+### Issues
+
+Only sensor read access is possible, so no fan control is possible. On the bright side, usage of this interface is unlikely to
+cause any lags or audio glitches.
