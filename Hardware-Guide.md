@@ -48,8 +48,8 @@ at least in theory.
 
 ## WMI DDV interface
 
-The DDV WMI interface is also a new hardware interface available on modern Dell machines. It offers only sensor read access and
-is thus not supported by i8kutils. Use the `sensors` utility from the [lm-sensors](https://github.com/lm-sensors/lm-sensors) project
+The WMI DDV interface is also a new hardware interface available on modern Dell machines. It offers only sensor read access and
+is thus not supported by i8kutils. Use the `sensors` utility from the [lm-sensors project](https://github.com/lm-sensors/lm-sensors)
 to display the sensor readings. 
 
 ### Detection
@@ -61,3 +61,20 @@ driver automatically binds to this interface and exports the sensor reading to u
 
 Only sensor read access is possible, so no fan control is possible. On the bright side, usage of this interface is unlikely to
 cause any lags or audio glitches.
+
+## Token interface
+
+The Token interface is yet another hardware interface found on nearly all Dell machines. It allows for getting and setting system
+settings, the number and scope of which varies. Some tokens can be used to indirectly influence the fan speed, but directly
+controlling the fans is not possible, hence why i8kutils does not support it. Use the `smbios-thermal-ctl` utility from the
+[libsmbios project](https://github.com/dell/libsmbios) to influence the fan speed.
+
+### Detection
+
+The Token interface supports many transports, with the protocol itself being handled by the `dell-smbios` kernel driver.
+Detection should happen automatically in most cases, otherwise a BIOS update might help.
+
+### Issues
+
+The fan speed can only indirectly be changed using various thermal profiles and similar tunables. This settings however are
+enforced by the system firmware itself and thus need no daemon to control the fans.
